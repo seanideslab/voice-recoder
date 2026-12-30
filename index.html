@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>語音錄音程式</title>
+<style>
+:root{--ink:#14202b;--mut:#465664;--line:#b9c4cd;--bg:#f3f6f8;--card:#fff;--pri:#0b5cab;--red:#b3261e;--grn:#176b3a;--amb:#8a4b00}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif}
+header{background:#14202b;color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+header b{font-size:22px}#mode{font-weight:700;padding:4px 14px;border-radius:6px;background:#ffd166;color:#14202b}
+main{max-width:1000px;margin:24px auto;padding:0 20px}section{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px 32px}section.on{display:block}
+h1{font-size:30px;margin:0 0 12px}label{display:block;margin:14px 0 4px;font-weight:700}fieldset{border:0;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:0 30px}legend{font-weight:700;padding:0}label.ck{font-weight:400;display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+input[type=checkbox]{width:26px;height:26px;margin-top:3px;flex:none}input[type=text],select{font:inherit;padding:8px 12px;width:100%;max-width:520px;border:2px solid #7b8a96;border-radius:6px;background:#fff;color:inherit}
+button{font:inherit;font-weight:700;padding:12px 26px;border-radius:8px;border:2px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer}button.p{background:var(--pri);color:#fff}button.r{background:var(--red);border-color:var(--red);color:#fff}button.d{color:var(--red);border-color:var(--red)}
+button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #ffb000;outline-offset:2px}
+.row{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;align-items:center}.err{color:var(--red);font-weight:700;min-height:32px;margin-top:12px}.mut{color:var(--mut)}
+#sent{font-size:46px;line-height:1.55;font-weight:700;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid var(--line);border-radius:10px;padding:20px 28px;margin:14px 0}#sent.rec{border-color:var(--red);background:#fff6f5}
+#cue{font-size:30px;font-weight:700;line-height:1.45;margin-top:18px;padding:12px 18px;background:#e6f0fa;border-left:8px solid var(--pri)}
+#bar,.lv{height:14px;background:#dde4e9;border-radius:7px;overflow:hidden}#bar i,.lv i{display:block;height:100%;width:0;background:var(--pri)}.lv i{background:var(--grn)}
+.msg{font-size:22px;font-weight:700;min-height:38px;margin-top:10px}.ok{color:var(--grn)}.warn{color:var(--amb)}.bad{color:var(--red)}
+@media(max-width:640px){body{font-size:18px}header{padding:10px 14px}header b{font-size:18px}main{margin:10px auto;padding:0 10px}section{padding:18px 16px}h1{font-size:24px}#sent{font-size:30px;min-height:170px;padding:14px}#cue{font-size:20px}.msg{font-size:19px}.row{gap:10px;margin-top:14px}#s3 .row button{flex:1 1 40%;padding:14px 8px}#go{flex-basis:100%!important;font-size:24px}#s3 .d{font-size:16px}}
+</style></head><body>
+<header><b>語音錄音程式</b><span id="prog"></span><span id="mode">試錄</span></header><main>
+
+<section id="s0" class="on"><h1>試錄</h1><p>這一頁只供試用，每種錄音各試幾題，檔名標示 TRIAL，不納入研究，也不會上傳。</p><p>正式錄音請用同意書副本信件裡的專屬連結，不用填任何設定。</p>
+<div class="row"><button class="p" id="b0">開始試錄</button></div></section>
+
+<section id="s1"><h1 id="h1o">語音錄音</h1><div class="msg" id="m1" role="status">連線中…</div>
+<div id="info" hidden><p id="est"></p><p>• 找安靜的房間，關掉電扇、冷氣強風和音樂。<br>• 不要用藍牙耳機。手機放在面前約一個手掌寬的距離。<br>• 可以中途離開，之後用同一個連結繼續。<br>• 每題錄好會傳給資料代管人。隨時可以按「停止參與」刪除全部錄音。</p>
+<div class="row"><button class="p" id="b1">開始</button></div></div></section>
+
+<section id="s2"><h1>麥克風測試</h1>
+<label for="mic">麥克風</label><select id="mic"></select>
+<p>1. 先保持安靜，量測環境聲音。<br>2. 再用平常說話的音量念：「今天的天氣很適合散步。」</p>
+<div class="lv"><i id="lv0"></i></div><div class="msg" id="m2" role="status"></div>
+<div class="row"><button class="p" id="t0">開始測試</button><button class="p" id="b2" disabled>開始錄音</button><button id="force" hidden>仍要繼續</button></div></section>
+
+<section id="s3"><div id="bar"><i></i></div>
+<div id="cue" hidden></div><div id="sent"></div><div class="lv"><i id="lv1"></i></div><div class="msg" id="m3" role="status"></div>
+<div class="row"><button class="r" id="go">開始錄音</button><button id="play" disabled>播放</button><button class="p" id="next" disabled>下一題</button><button id="back">上一題</button><button id="swap" hidden>換一個題目</button><button id="skip" hidden>跳過這一題</button></div>
+<p class="mut" id="tip">按鈕也可以用空白鍵操作。念錯沒關係，重按「重新錄音」即可。想休息或停止，隨時告訴工作人員。</p>
+<div class="row"><button class="d" id="quit">停止參與，刪除這次錄音</button></div><div id="qc" hidden class="row"><b>確定刪除這次全部錄音？刪除後無法復原。</b><button class="r" id="qy">確定刪除</button><button id="qn">繼續錄音</button></div></section>
+
+<section id="s4"><h1>錄音完成，謝謝您</h1><p id="sum"></p><div id="flag"></div>
+<div class="row"><button class="p" id="save">儲存錄音檔</button><button id="again">回去重錄</button><button class="d" id="drop">刪除這次錄音</button></div>
+<div id="dc" hidden class="row"><b>確定刪除這次全部錄音？</b><button class="r" id="dy">確定刪除</button><button id="dn">取消</button></div>
+<div class="msg" id="m4" role="status"></div><div class="row"><button id="fin" hidden>確認檔案已存好，換下一位</button></div></section>
+
+<section id="s5"><h1>錄音已刪除</h1><p>這次錄音沒有留在電腦上。謝謝您的時間。</p><div class="row"><button class="p" id="re">回到開始</button></div></section>
+</main><script>
+const FORMS={"A1": {"prompt": ["每到週末的早上，巷口那間豆漿店總是排著長長的隊伍。", "圖書館三樓靠窗的位子很安靜，下午還能看見整片操場。"], "test": ["公車再五分鐘就到。", "桌上那杯茶涼了。", "他昨天剪了頭髮。", "燈還亮著沒有關。", "這條路晚上很暗。", "陽台上的薄荷長得比去年還要好。", "下雨之前記得把窗戶關起來。", "我們約在火車站的後站出口見面。", "這本小說的結局讓人想了很久。", "弟弟把腳踏車停在樹蔭底下。", "冰箱裡還有半顆高麗菜。", "老師請大家把椅子搬到走廊。", "今天的夕陽是很淡的橘紅色。", "媽媽煮的絲瓜蛤蜊湯特別鮮。", "樓下新開了一間修鞋的小店。", "去年冬天我們沿著海岸騎車，風大得幾乎聽不見彼此說話。", "他把舊報紙一張一張攤平，準備拿來包搬家用的碗盤。", "如果明天沒有下雨，社區的跳蚤市場就會照常舉行。", "這台洗衣機脫水的時候聲音很大，樓下鄰居已經來問過了。", "阿公習慣在吃完晚飯之後，慢慢走到廟口再走回來。"]}, "A2": {"prompt": ["從山上往下看，整個城市的燈火像是撒了一地的碎玻璃。", "她花了一個下午整理相簿，才發現好多照片都沒寫日期。"], "test": ["雨停了我們再走。", "鑰匙掛在門後面。", "這碗麵有點太鹹。", "貓躲進紙箱裡了。", "明天早上會比較冷。", "這個禮拜的菜價比上個月便宜。", "他在筆記本的角落畫了一隻鯨魚。", "電梯壞了只好走樓梯上去。", "隔壁班的同學借走了那把尺。", "池塘裡的荷花開得正漂亮。", "請把餐盤放到左邊的回收架。", "這家店的蔥油餅要現點現做。", "妹妹學會自己綁鞋帶了。", "山路旁邊立著一塊木頭路牌。", "晚上十點以後請降低音量。", "為了趕上第一班渡輪，我們天還沒亮就從民宿出發了。", "修理師傅說，只要換掉這條皮帶，冷氣就不會再有怪聲。", "她喜歡在下雨天讀書，因為雨聲會讓整個房間變得安靜。", "市場裡賣花的阿姨，每次都會多送我們兩枝滿天星。", "這座橋已經用了四十年，下個月開始要封閉整修。"]}, "A3": {"prompt": ["農場主人告訴我們，剛擠出來的牛奶要先加熱才能飲用。", "會議室的投影機常常沒有反應，大家只好圍著筆電一起看。"], "test": ["他正在樓下等你。", "這件外套有點緊。", "水快要燒開了。", "門口有兩把雨傘。", "今天的風特別大。", "我把字典放回書架最上層了。", "夏天的傍晚常常有西北雨。", "這張椅子的腳有一點搖晃。", "他用毛筆寫了一封很短的信。", "路口的紅綠燈今天沒有亮。", "院子裡的芒果樹又結果了。", "姊姊買了一條深藍色的圍巾。", "麻煩把音樂的聲音轉小一點。", "早餐店的老闆記得每個人的口味。", "魚缸的水每兩個禮拜換一次。", "火車穿過隧道的時候，車窗上只剩下我們自己的倒影。", "他把種子埋進土裡，每天早晚都去看看有沒有發芽。", "這條步道全長大約三公里，中間有兩座涼亭可以休息。", "小時候我最怕打雷，總是抱著枕頭跑到爸媽的房間。", "店員把蛋糕裝進紙盒，又在外面綁上一條白色的緞帶。"]}, "A4": {"prompt": ["船慢慢靠近碼頭，甲板上的人紛紛站起來拍照和揮手。", "我在二手書店找到一本舊食譜，裡面夾著手寫的購物清單。"], "test": ["果汁灑在地板上。", "他唱歌很好聽。", "這班車不停小站。", "請往右邊靠一點。", "樹上有三隻松鼠。", "奶奶把曬乾的蘿蔔收進玻璃罐。", "這台電風扇已經用了十幾年。", "我們沿著河堤散步到黃昏。", "他每天睡前都會喝一杯溫水。", "運動會因為下雨延到下週舉行。", "廚房的燈泡該換新的了。", "這條褲子洗過以後縮水了。", "操場邊的長椅剛剛重新上漆。", "我把行李寄放在車站的櫃檯。", "他說話的速度比平常慢很多。", "雖然地圖上看起來很近，實際走起來卻花了一個多小時。", "天文館的老師教我們，怎麼利用北斗七星找到北極星。", "這間咖啡館的牆上掛滿照片，都是老闆旅行時拍的風景。", "颱風過後，路邊的樹倒了好幾棵，清潔人員正忙著處理。", "她把毛線拆掉重新打，因為袖子的長度左右不一樣。"]}, "B1": {"prompt": ["秋天的時候，整條街的欒樹會從黃色慢慢轉成深紅色。", "爺爺的收音機擺在床頭，每天清晨都會準時播放老歌。"], "test": ["垃圾車剛剛開走。", "她把信折成一半。", "那扇窗戶卡住了。", "我的耳機不見了。", "湯裡多放了薑絲。", "這張郵票是民國七十年發行的。", "請先脫鞋再走進榻榻米房間。", "山谷裡傳來一陣陣的回音。", "他把手套忘在計程車的後座。", "午休時間教室裡非常安靜。", "巷子裡有一排紅磚老房子。", "我們家的狗很怕吹風機。", "這瓶醬油的蓋子轉不開。", "他花了三天才拼完那幅拼圖。", "早上的霧濃得看不見對岸。", "牙醫提醒我，刷牙的時候不要太用力，否則會傷到牙齦。", "他們在院子裡搭起帳篷，打算今天晚上一起看流星。", "麵包出爐的香味飄到街上，路過的人都忍不住停下腳步。", "因為前面路段施工，這班公車今天會改走另一條路線。", "哥哥把舊輪胎洗乾淨，漆成黃色，掛在樹上當鞦韆。"]}, "B2": {"prompt": ["每年五月螢火蟲出現的時候，村子裡的路燈都會提早關掉。", "博物館的導覽員指著那艘木船，說它曾經載過整個村的人。"], "test": ["這裡可以坐下嗎。", "牆上的鐘慢了十分。", "他忘了帶便當。", "麵包烤得有點焦。", "你的鞋帶鬆掉了。", "這個月的雨量創下新的紀錄。", "廟前的廣場正在搭戲台。", "她在院子裡種了一排番茄。", "這把木梳是外婆留下來的。", "電影開始前請將手機關靜音。", "他總是把鉛筆削得很尖。", "河面上有幾隻白鷺鷥在找魚吃。", "我們改搭下午兩點的高鐵。", "這份報紙的字印得太小了。", "倉庫裡堆滿了過季的布料。", "她先把米洗乾淨，再泡水半個小時，煮出來的飯比較香。", "那天停電，全家人點著蠟燭吃晚餐，反而聊了很多話。", "為了讓孩子習慣游泳，教練先讓他們在淺水區玩遊戲。", "這片稻田再過兩個禮拜就能收割，現在正是最黃的時候。", "他把每天走路的步數記在月曆上，已經連續寫了三個月。"]}, "B3": {"prompt": ["雨後的石階很滑，走在前面的人不時回頭提醒大家小心。", "裁縫師傅拿著粉筆在布上畫線，剪刀一下子就剪到了底。"], "test": ["門鈴響了兩聲。", "他的字寫得很小。", "這顆西瓜很甜。", "抽屜裡沒有剪刀。", "天空突然放晴了。", "校門口的公告欄貼滿了海報。", "他把棉被拿到頂樓去曬太陽。", "這種茶葉要用滾水來沖泡。", "鄰居送來一袋自己種的龍眼。", "樓梯轉角放著一盆仙人掌。", "他們每個月去淨灘一次。", "新買的檯燈可以調整亮度。", "她把頭髮紮成一條長辮子。", "這段鐵軌已經很久沒有火車經過。", "阿姨在市場賣手工做的肥皂。", "我站在月台上等了半天，才發現自己看錯了時刻表。", "他畫圖的時候不喜歡說話，只有鉛筆在紙上沙沙作響。", "這鍋滷肉要用小火慢慢燉，過程中記得偶爾攪拌一下。", "沿著溪邊往上走，大約二十分鐘就會看到第一座瀑布。", "女兒把積木排成一座城堡，還替每個房間都取了名字。"]}, "B4": {"prompt": ["夜市收攤之後，空蕩蕩的街道上只剩下洗地的水聲。", "木工老師說，刨木頭要順著紋理，不然表面會變得粗糙。"], "test": ["電話那頭沒有聲音。", "這雙襪子破洞了。", "海邊的沙子很燙。", "他笑得很開心。", "椅子下面有一枚硬幣。", "他用竹子編了一個小籃子。", "請沿著黃線排成兩列。", "書包的拉鍊又卡住了。", "牆上這幅畫掛得有點歪。", "水庫的水位比上週高了一些。", "我把備用電池放在抽屜裡。", "外面的蟬叫得好大聲。", "她替每一盆花都寫了名牌。", "這間教室可以坐六十個人。", "山腳下的雜貨店還開著。", "剛學會騎車的時候，我總是盯著地面，結果一直偏向路邊。", "他把廣告單的背面留下來，裁成小張，拿來當便條紙用。", "候車室的牆上有一面大鏡子，旅客常在那裡整理衣服。", "為了拍到日出，他們半夜兩點就開始往山頂的方向走。", "這道菜看起來很簡單，其實光是備料就要花上一整天。"]}};const VERSION="1.4.0";
+// 線上版才有的設定。空白＝離線版，不會連網路。
+const ONLINE=true,RECEIVER='【貼上接收網址】';
+const TOPICS={A:['最近吃過印象最深的一餐','怎麼做一道你會做的菜','小時候喜歡玩的遊戲','一部你喜歡的電影或節目'],B:['一個你想再去一次的地方','假日通常怎麼放鬆','一項你想學或正在學的事','你喜歡的季節和原因']};
+const STYLES=[['平常','用平常說話的語氣'],['跟家人聊天','想像你在家裡，跟很熟的家人輕鬆聊天'],['玩遊戲很激動','想像你在玩遊戲，正到最緊張的時候。可以大聲，離麥克風遠一點'],['對陌生人','想像你在路上，禮貌地對不認識的人說']];
+const STY=['等一下，我馬上就過去。','你剛才有聽到那個聲音嗎？','真的嗎？怎麼會變成這樣？'];
+const LYRIC='長亭外，古道邊，芳草碧連天。晚風拂柳笛聲殘，夕陽山外山。天之涯，地之角，知交半零落。一壺濁酒盡餘歡，今宵別夢寒。';
+const LOW=ONLINE?-46:-40,FMIN=30,FMAX=90;
+const $=i=>document.getElementById(i);let S={},ctx,stream,node,src,chunks=null,busy=false;
+const show=n=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s'+n));window.scrollTo(0,0)};
+const say=(id,t,c='')=>{$(id).textContent=t;$(id).className='msg '+c};
+// P01->A1, P02->B1, P03->A2 ... odd numbers use pool A, even numbers pool B
+const formOf=n=>(n%2?'A':'B')+(Math.floor((n-1)/2)%4+1);
+function shuffle(a,seed){let x=seed*2654435761>>>0||1;const r=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296};a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+$('b0').onclick=()=>{build(false,'P00',true,true,'','',true);show(2);mics()};
+function build(f,pid,oE,oG,rec,ver,short){const n=+pid.slice(1),form=short?'A1':formOf(n),all=FORMS[form];
+ let items=all.prompt.map((t,i)=>({id:'R'+(i+1),role:'prompt',text:t})).concat(shuffle(all.test.map((t,i)=>({id:'T'+String(i+1).padStart(2,'0'),role:'test',text:t})),n+1));
+ if(short)items=[items[0],...items.slice(2,5)];
+ const pool=form[0],k=+form[1]-1;
+ const free=[0,1].map(j=>({id:'F'+(j+1),role:'free',topic:(k+j*2)%4,pool,text:TOPICS[pool][(k+j*2)%4],cue:'自由說話：想到什麼就說什麼，約 45 秒。請不要說出姓名、電話、地址或別人的私事。'}));
+ items.push(...(short?free.slice(0,1):free));
+ if(oE)STYLES.forEach(([nm,c],a)=>(short?STY.slice(0,1):STY).forEach((t,b)=>items.push({id:'E'+(a+1)+(b+1),role:'style',style:nm,text:t,cue:c})));
+ if(oG)items.push({id:'W1',role:'lyric',text:LYRIC,cue:'先用平常的語氣念歌詞，不要唱。'},{id:'G1',role:'song',text:LYRIC,cue:'現在唱這首〈送別〉，不用伴奏，用自己舒服的音高。'});
+ S={formal:f,opt:{style:oE,song:oG},pid,form,rec,ver,items,i:0,start:new Date().toISOString()}}
+document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+
+async function mics(){try{const p=await navigator.mediaDevices.getUserMedia({audio:true});p.getTracks().forEach(t=>t.stop());
+ const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput');$('mic').replaceChildren(...d.map(x=>{const o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||'麥克風';return o}));if(ONLINE&&d.length<2)$('mic').hidden=document.querySelector('label[for=mic]').hidden=true;say('m2','')}
+ catch(e){say('m2','無法使用麥克風。請允許瀏覽器使用麥克風，再重新開啟本頁。','bad')}}
+async function open(){close_();stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('mic').value?{exact:$('mic').value}:undefined,channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ ctx=new AudioContext(ONLINE?{}:{sampleRate:48000});await ctx.resume();src=ctx.createMediaStreamSource(stream);
+ // data: URL, because Chrome refuses blob: worklets when the page is opened from disk
+ const js="registerProcessor('cap',class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})";
+ try{await ctx.audioWorklet.addModule('data:text/javascript,'+encodeURIComponent(js))}catch(e){await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([js],{type:'text/javascript'})))}
+ node=new AudioWorkletNode(ctx,'cap',{numberOfOutputs:0,channelCount:1,channelCountMode:'explicit'});
+ node.port.onmessage=e=>{const b=e.data;let m=0;for(const v of b)m=Math.max(m,Math.abs(v));const w=Math.min(100,Math.max(0,(20*Math.log10(m+1e-6)+60)/.6))+'%';$('lv0').style.width=w;$('lv1').style.width=w;if(chunks)chunks.push(b)};
+ src.connect(node);stream.getAudioTracks()[0].onended=broken;ctx.onstatechange=()=>{if(ctx&&ctx.state!=='running')broken()};const s=stream.getAudioTracks()[0].getSettings();S.audio={device:stream.getAudioTracks()[0].label,device_sample_rate:s.sampleRate||null,file_sample_rate:ctx.sampleRate,echoCancellation:s.echoCancellation??null,noiseSuppression:s.noiseSuppression??null,autoGainControl:s.autoGainControl??null}}
+const live=()=>ctx&&ctx.state==='running'&&stream.getAudioTracks()[0].readyState==='live';
+// 來電、鎖定螢幕或切換程式時，放棄這一題，不留下不完整的錄音
+function broken(){if(!chunks||!busy||!$('s3').classList.contains('on'))return;clearInterval(tm);chunks=null;busy=false;$('go').disabled=$('quit').disabled=false;draw();say('m3','錄音中斷了，請重錄這一題。','bad')}
+function close_(){if(ctx)ctx.onstatechange=null;if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx&&ctx.state!=='closed')ctx.close();stream=ctx=node=src=null}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));const take=()=>{const c=chunks;chunks=null;let n=0;c.forEach(b=>n+=b.length);const o=new Float32Array(n);n=0;c.forEach(b=>{o.set(b,n);n+=b.length});return o};
+const rms=(a,s=0,e=a.length)=>{let q=0;for(let i=s;i<e;i++)q+=a[i]*a[i];return Math.sqrt(q/Math.max(1,e-s))},db=x=>20*Math.log10(x+1e-7);
+function measure(a,noise){const sr=S.audio.file_sample_rate,h=Math.round(sr*.02),fr=[];let peak=0,clip=0;for(const v of a){const x=Math.abs(v);peak=Math.max(peak,x);if(x>=.99)clip++}
+ for(let i=0;i+h<=a.length;i+=h)fr.push(db(rms(a,i,i+h)));const mx=Math.max(...fr,-140),th=Math.max(noise+8,mx-35);let s=fr.findIndex(v=>v>th),e=fr.length-1;while(e>=0&&fr[e]<=th)e--;
+ const sp=s<0?[]:fr.slice(s,e+1).filter(v=>v>th),lev=sp.length?10*Math.log10(sp.reduce((q,v)=>q+10**(v/10),0)/sp.length):-140;
+ const r=(x,k=2)=>+x.toFixed(k);return{duration_s:r(a.length/sr),speech_s:s<0?0:r((e-s+1)*.02),lead_s:s<0?0:r(s*.02),tail_s:s<0?0:r((fr.length-1-e)*.02),peak:r(peak,3),clipped:clip,speech_dbfs:r(lev,1),snr_db:r(lev-noise,1)}}
+function judge(q,it){const b=[],free=it&&it.role==='free',song=it&&it.role==='song';const n=it?it.text.replace(/[，。？]/g,'').length:10;
+ if(q.speech_s<.4||q.speech_dbfs<-50)return['沒有錄到聲音，請重錄。'];
+ if(q.clipped>3)b.push('聲音太大，離麥克風遠一點再重錄。');if(q.speech_dbfs<LOW)b.push('聲音太小，靠近麥克風一點再重錄。');if(q.snr_db<20)b.push('背景太吵，請等安靜後重錄。');
+ if(it){if(!free&&(q.lead_s<.1||q.tail_s<.1))b.push('頭尾可能被切到。按下開始後停一下再念，念完停一下再按結束。');if(free){if(q.speech_s<FMIN)b.push('說得有點短，請重錄，至少說 30 秒。')}else if(song){if(q.speech_s<15)b.push('好像沒有唱完，請重錄。')}else if(n/q.speech_s>8)b.push('念得太快或沒有念完，請重錄。');
+  if(it.role==='prompt'&&(q.speech_s<3.5||q.speech_s>10))b.push('這一句需要 3.5 到 10 秒，請用自然速度重錄。')}return b}
+$('mic').onchange=()=>{$('b2').disabled=true;say('m2','')};
+let fails=0;$('force').onclick=()=>$('b2').onclick();
+$('t0').onclick=async()=>{if(busy)return;busy=true;$('force').hidden=true;$('t0').disabled=$('b2').disabled=true;try{await open();if(ctx.sampleRate<44100){say('m2','這支麥克風的音質不足，常見原因是藍牙耳機。請關掉藍牙再測試。','bad');throw 0}await wait(400);say('m2','請保持安靜…');chunks=[];await wait(2500);const z=take();const f=[];for(let i=0;i+960<=z.length;i+=960)f.push(db(rms(z,i,i+960)));f.sort((a,b)=>a-b);S.noise=Math.max(-90,f[Math.floor(f.length/2)]??-90);S.room=z;
+ say('m2','請念：「今天的天氣很適合散步。」');chunks=[];await wait(4500);const q=measure(take(),S.noise),b=judge(q);S.test=q;
+ if(b.length)say('m2',b[0].replace('重錄','重新測試'),'bad'),ONLINE&&++fails>2&&S.test.speech_dbfs>-50&&($('force').hidden=false);else{say('m2','麥克風正常，可以開始錄音。','ok');$('b2').disabled=false}}
+ catch(e){chunks=null;if(e!==0)say('m2','無法使用這支麥克風，請換一支或檢查權限。','bad')}$('t0').disabled=false;busy=false};
+$('b2').onclick=()=>{if(ONLINE)push('room');show(3);S.i=ONLINE?Math.max(0,S.items.findIndex(x=>!x.up&&!x.skipped)):0;draw()};
+function draw(){const it=S.items[S.i],nr=!['prompt','test'].includes(it.role);$('cue').hidden=!it.cue;$('cue').textContent=it.cue||'';$('swap').hidden=it.role!=='free';$('skip').hidden=!nr;$('sent').style.fontSize=it.text.length>40?'32px':'';$('sent').textContent=it.text;$('sent').className='';$('prog').textContent=`第 ${S.i+1} 題，共 ${S.items.length} 題`;$('bar').firstChild.style.width=S.items.filter(x=>x.wav||x.up||x.skipped).length/S.items.length*100+'%';
+ $('go').textContent=it.wav||it.up?'重新錄音':'開始錄音';$('play').disabled=!it.wav;$('next').disabled=!it.wav&&!it.up&&!it.skipped;$('swap').disabled=$('skip').disabled=false;$('next').textContent=S.i===S.items.length-1?'完成':'下一題';$('back').disabled=S.i===0;tell(it)}
+function tell(it){if(it.skipped)return say('m3','這一題已跳過，要錄也可以。');if(!it.q&&it.up)return say('m3','這一題已經錄好並送出，要重錄也可以。','ok');if(!it.q)return say('m3',it.role==='prompt'?'用平常說話的速度念完整句。':'');it.warn.length?say('m3',it.warn[0],'warn'):say('m3','錄好了，可以到下一題。','ok')}
+$('go').onclick=async()=>{const it=S.items[S.i];if(!busy){busy=true;stopPlay();if(!live()){$('go').disabled=true;try{await open();await wait(400)}catch(e){busy=false;$('go').disabled=false;return say('m3','無法使用麥克風，請檢查權限後再試。','bad')}$('go').disabled=false}chunks=[];$('sent').className='rec';$('go').textContent='結束錄音';['play','next','back','quit','swap','skip'].forEach(b=>$(b).disabled=true);say('m3','錄音中','bad');if(it.role==='free'){const t0=Date.now();clearInterval(tm);tm=setInterval(()=>{if(!chunks)return clearInterval(tm);const x=Math.floor((Date.now()-t0)/1000);say('m3',x<45?`錄音中，已說 ${x} 秒`:`錄音中，已說 ${x} 秒，可以隨時結束`,'bad');if(x>=FMAX){clearInterval(tm);$('go').click()}},250)}}
+ else if(chunks){clearInterval(tm);$('go').disabled=true;await wait(250);const a=take();it.q=measure(a,S.noise);it.warn=judge(it.q,it);it.skipped=false;it.wav=wav(a,S.audio.file_sample_rate);it.tries=(it.tries||0)+1;it.at=new Date().toISOString();it.audio=S.audio;it.noise=S.noise;it.dirty=true;busy=false;$('go').disabled=$('quit').disabled=false;draw();(it.warn.length?$('go'):$('next')).focus()}};
+let tm;
+$('swap').onclick=()=>{const it=S.items[S.i],used=S.items.filter(x=>x.role==='free').map(x=>x.topic);let t=it.topic;do t=(t+1)%4;while(used.includes(t));stopPlay();Object.assign(it,{topic:t,text:TOPICS[it.pool][t],wav:null,q:null,warn:null});draw()};
+$('skip').onclick=()=>{const it=S.items[S.i];stopPlay();if(ONLINE&&(it.up||it.sending))drop1(it);Object.assign(it,{skipped:true,wav:null,q:null,warn:null,dirty:false,up:false});if(S.i<S.items.length-1){S.i++;draw()}else done()};
+let au;const stopPlay=()=>{if(au){au.pause();URL.revokeObjectURL(au.src);au=null}};
+$('play').onclick=()=>{stopPlay();au=new Audio(URL.createObjectURL(new Blob([S.items[S.i].wav],{type:'audio/wav'})));au.play()};
+$('next').onclick=()=>{stopPlay();if(ONLINE)push(S.items[S.i]);if(S.i<S.items.length-1){S.i++;draw();$('go').focus()}else done()};$('back').onclick=()=>{stopPlay();S.i--;draw()};
+$('quit').onclick=()=>{$('qc').hidden=false;$('qn').focus()};$('qn').onclick=()=>$('qc').hidden=true;$('qy').onclick=()=>ONLINE?stopAll():wipe(5);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('s3').classList.contains('on')&&e.target.tagName!=='BUTTON'){e.preventDefault();$('go').click()}});
+function done(){if(ONLINE)return finish();show(4);$('prog').textContent='';$('m4').textContent='';$('fin').hidden=true;const w=S.items.filter(x=>x.wav&&x.warn.length),k=S.items.filter(x=>x.skipped).length;$('sum').textContent=`共錄好 ${S.items.length-k} 題${k?`，跳過 ${k} 題`:''}。請按「儲存錄音檔」，檔案會存到瀏覽器的下載資料夾。`;
+ $('flag').textContent=w.length?`有 ${w.length} 題建議重錄，按「回去重錄」會從第一題開始。`:'';$('flag').className='msg warn'}
+$('again').onclick=()=>{const k=S.items.findIndex(x=>x.wav&&x.warn.length);S.i=k<0?0:k;show(3);draw()};
+function wav(a,sr){const b=new ArrayBuffer(44+a.length*2),d=new DataView(b),s=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');d.setUint32(4,36+a.length*2,true);s(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);s(36,'data');d.setUint32(40,a.length*2,true);for(let i=0;i<a.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]))*32767,true);return new Uint8Array(b)}
+const T=new Uint32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});const crc=u=>{let c=~0;for(const b of u)c=T[(c^b)&255]^c>>>8;return~c>>>0};
+function zip(files){const out=[],cd=[];let off=0;const en=new TextEncoder();for(const[n,u]of files){const nm=en.encode(n),c=crc(u),h=(sig,cen)=>{const b=new DataView(new ArrayBuffer(cen?46:30));let p=0;const w2=v=>{b.setUint16(p,v,true);p+=2},w4=v=>{b.setUint32(p,v,true);p+=4};w4(sig);if(cen)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(33);w4(c);w4(u.length);w4(u.length);w2(nm.length);w2(0);if(cen){w2(0);w2(0);w2(0);w4(0);w4(off)}return new Uint8Array(b.buffer)};
+ cd.push(h(0x02014b50,true),nm);out.push(h(0x04034b50,false),nm,u);off+=30+nm.length+u.length}const sz=cd.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,sz,true);e.setUint32(16,off,true);return new Blob([...out,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
+const sha=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].map(b=>b.toString(16).padStart(2,'0')).join('');
+$('save').onclick=async()=>{const tag=S.formal?S.pid:'TRIAL',files=[],rows=[];for(const it of S.items.filter(x=>x.wav)){const f=`${tag}_${S.form}_${it.id}.wav`;files.push([f,it.wav]);rows.push({file:f,id:it.id,role:it.role,style:it.style||'',text:it.text,attempts:it.tries,warnings:it.warn,...it.q,sha256:await sha(it.wav)})}
+ const rf=`${tag}_${S.form}_room.wav`,rw=wav(S.room,S.audio.file_sample_rate);files.push([rf,rw]);
+ const meta={app_version:VERSION,mode:S.formal?'formal':'trial',participant:tag,form:S.form,rec_approval:S.rec,consent_version:S.ver,optional_consent:S.opt,skipped:S.items.filter(x=>x.skipped).map(x=>x.id),started:S.start,saved:new Date().toISOString(),audio:S.audio,room_noise_dbfs:+S.noise.toFixed(1),room_file:rf,room_sha256:await sha(rw),recordings:rows};
+ files.push(['session.json',new TextEncoder().encode(JSON.stringify(meta,null,1))]);const d=new Date(),p=n=>String(n).padStart(2,'0'),nm=`${tag}_${S.form}_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.zip`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(zip(files));a.download=nm;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);S.saved=true;say('m4',`已存成 ${nm}。請到下載資料夾確認檔案存在。`,'ok');$('fin').hidden=false};
+function wipe(n){clearInterval(tm);stopPlay();chunks=null;busy=false;close_();S={};$('prog').textContent='';$('qc').hidden=$('dc').hidden=true;show(n)}
+$('drop').onclick=()=>$('dc').hidden=false;$('dn').onclick=()=>$('dc').hidden=true;$('dy').onclick=()=>{const s=S.saved;wipe(5);if(s)$('s5').querySelector('p').textContent='頁面上的錄音已清除。剛才存到下載資料夾的檔案還在，請工作人員現在手動刪除並清空資源回收筒。'};
+const reset=()=>{S.saved=true;location.reload()};$('fin').onclick=reset;$('re').onclick=reset;
+addEventListener('beforeunload',e=>{if(!ONLINE&&S.items&&S.items.some(x=>x.wav)&&!S.saved){e.preventDefault();e.returnValue=''}});
+
+// ───── 以下只在線上版使用 ─────
+const KEY=location.hash.slice(1),Q=[];let pumping=false,stopped=false,lock;
+async function call(action,data={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);
+ try{const r=await fetch(RECEIVER,{method:'POST',body:JSON.stringify({action,key:KEY,...data}),signal:c.signal});const j=await r.json();if(!j.ok)throw Object.assign(Error(j.error||'失敗'),{fatal:!j.retry});return j}finally{clearTimeout(t)}}
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const push=it=>{if(it==='room'){Q.push({room:true,wav:wav(S.room,S.audio.file_sample_rate)})}else if(it.dirty){it.dirty=false;it.sending=true;const k=Q.findIndex(x=>x.it===it&&!x.busy);if(k>=0)Q.splice(k,1);Q.push({it,wav:it.wav,meta:{id:it.id,role:it.role,style:it.style||'',text:it.text,topic:it.topic,attempts:it.tries,warnings:it.warn,recorded_at:it.at,audio:it.audio,room_noise_dbfs:+it.noise.toFixed(1),...it.q}})}pump()};
+const drop1=it=>{for(let k=Q.length-1;k>=0;k--)if(Q[k].it===it&&!Q[k].busy)Q.splice(k,1);it.sending=false;Q.push({it,del:true});pump()};
+async function pump(){if(pumping)return;pumping=true;let bad=0;while(Q.length&&!stopped){const j=Q[0];j.busy=true;try{
+  if(j.del)await call('刪除',{id:j.it.id});
+  else{const sha256=await sha(j.wav),id=j.room?'room':j.it.id;await call('上傳',{id,data:b64(j.wav),meta:{...(j.meta||{id}),sha256}});if(!j.room){j.it.up=true;j.it.sending=Q.some(x=>x!==j&&x.it===j.it)}}
+  Q.shift();bad=0}catch(e){j.busy=false;if(stopped||e.fatal||++bad>3)break;await wait(2000*bad)}}
+ pumping=false}
+async function finish(){show(4);$('prog').textContent='';$('save').hidden=$('drop').hidden=$('fin').hidden=true;$('again').textContent='重新傳送';$('again').hidden=true;$('s4').querySelector('h1').textContent='正在傳送錄音';$('sum').textContent='請先不要關閉這一頁。';
+ pump();while(pumping){say('m4',`還有 ${Q.length} 個檔案`);await wait(300)}
+ if(stopped)return;const miss=S.items.filter(x=>!x.up&&!x.skipped);
+ try{if(Q.length||miss.length)throw 0;await call('完成',{skipped:S.items.filter(x=>x.skipped).map(x=>x.id),app_version:VERSION,form:S.form,user_agent:navigator.userAgent});
+  close_();$('s4').querySelector('h1').textContent='錄音完成，謝謝您';$('sum').textContent='檔案都已送達，可以關閉這一頁。之後想退出，請聯絡信中的資料代管人。';say('m4','')}
+ catch(e){say('m4',miss.length&&!Q.length?'有題目還沒錄，請重新開啟連結繼續。':'傳送沒有完成。請確認網路後按「重新傳送」。','bad');$('again').hidden=false}}
+async function stopAll(){stopped=true;Q.length=0;$('qy').disabled=true;say('m3','正在刪除…');try{await call('退出');wipe(5);$('s5').querySelector('h1').textContent='已停止參與';$('s5').querySelector('p').textContent='您的錄音已移除，7 天內會永久刪除，謝禮不受影響。謝謝您的時間。';$('re').hidden=true}
+ catch(e){$('qy').disabled=false;say('m3','刪除沒有完成，請再按一次，或聯絡信中的資料代管人。','bad')}}
+if(ONLINE)(async()=>{show(1);$('tip').textContent='念錯沒關係，重新錄音即可。';$('mode').hidden=true;
+ if(/\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent))return say('m1','請改用 Safari 或 Chrome 開啟這個連結，這裡無法錄音。','bad');
+ if(!/^[PT]\d\d-[0-9a-f]{16}$/.test(KEY))return say('m1','請從同意書副本信件裡的連結開啟。','bad');
+ if(!RECEIVER.startsWith('https://script.google.com/')&&location.hostname!=='localhost')return say('m1','錄音頁還沒設定完成，請稍後再試。','bad');
+ if(!navigator.mediaDevices||!window.AudioWorkletNode)return say('m1','這個瀏覽器無法錄音，請改用新版 Safari 或 Chrome。','bad');
+ try{const j=await call('開始');if(j.finished)return say('m1','這個編號已經錄完了，謝謝您。','ok');
+  build(j.formal,KEY.slice(0,3),j.style,j.song,'','',false);
+  for(const m of j.done){const it=S.items.find(x=>x.id===m.id);if(it){if(it.role==='free'&&m.topic!=null)Object.assign(it,{topic:m.topic,text:m.text});it.up=true;it.tries=m.attempts;it.warn=[];}}
+  const left=S.items.filter(x=>!x.up).length;$('mode').hidden=j.formal;$('mode').textContent='測試';say('m1',`編號 ${KEY.slice(0,3)}`);
+  $('est').textContent=j.done.length?`已完成 ${S.items.length-left} 題，還有 ${left} 題。`:`共 ${left} 題，錄音約 ${j.style&&j.song?15:j.style||j.song?13:10} 分鐘。`;$('info').hidden=false;
+  if(!left){$('info').hidden=true;finish()}
+ }catch(e){say('m1',e.fatal?e.message:'連不上，請確認網路後重新開啟連結。','bad')}})();
+$('b1').onclick=()=>{show(2);mics();try{navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(ONLINE&&document.hidden)broken()});
+if(ONLINE){$('again').onclick=()=>finish()}
+</script></body></html>
