@@ -154,7 +154,7 @@ async function finish(){show(4);$('prog').textContent='';$('save').hidden=$('dro
  try{if(Q.length||miss.length)throw 0;await call('完成',{skipped:S.items.filter(x=>x.skipped).map(x=>x.id),app_version:VERSION,form:S.form,user_agent:navigator.userAgent});
   close_();$('s4').querySelector('h1').textContent='錄音完成，謝謝您';$('sum').textContent='檔案都已送達，可以關閉這一頁。之後想退出，請聯絡信中的資料代管人。';say('m4','')}
  catch(e){say('m4',miss.length&&!Q.length?'有題目還沒錄，請重新開啟連結繼續。':'傳送沒有完成。請確認網路後按「重新傳送」。','bad');$('again').hidden=false}}
-async function stopAll(){stopped=true;Q.length=0;$('qy').disabled=true;say('m3','正在刪除…');try{await call('退出');wipe(5);$('s5').querySelector('h1').textContent='已停止參與';$('s5').querySelector('p').textContent='您的錄音已移除，7 天內會永久刪除，謝禮不受影響。謝謝您的時間。';$('re').hidden=true}
+async function stopAll(){stopped=true;Q.length=0;$('qy').disabled=true;say('m3','正在刪除…');try{await call('退出');wipe(5);$('s5').querySelector('h1').textContent='已停止參與';$('s5').querySelector('p').textContent='您的錄音已移除，7 天內會永久刪除。謝謝您的時間。';$('re').hidden=true}
  catch(e){$('qy').disabled=false;say('m3','刪除沒有完成，請再按一次，或聯絡信中的資料代管人。','bad')}}
 if(ONLINE)(async()=>{show(1);$('tip').textContent='念錯沒關係，重新錄音即可。';$('mode').hidden=true;
  if(/\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent))return say('m1','請改用 Safari 或 Chrome 開啟這個連結，這裡無法錄音。','bad');
